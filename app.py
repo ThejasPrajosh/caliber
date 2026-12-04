@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from calculations import set_options,final_res
 
 #---initialize---
 st.set_page_config(page_title="Caliber", page_icon=":tada:",layout="wide")
@@ -21,22 +22,32 @@ if st.session_state.currentpage == "Home":
         with col5:
             next_bt = st.button("Next",type="primary",width="stretch")
         if next_bt == True:
-            st.write("Hello")
             st.session_state.currentpage ="Options"
             st.rerun()
 
 #---options-page---
 elif st.session_state.currentpage == "Options":
-    st.subheader("Pick ur options")
+    st.subheader("Select:")
+    st.write("Use the slider to select score")
+    st.session_state.option_kv = set_options(st.session_state.df)
+    for i in st.session_state.option_kv.keys():
+        st.session_state.option_kv[i] = st.slider(i,min_value=0,max_value=10)
+
+    col1,col2,col3,col4,col5 = st.columns(5)
+    with col5:
+        next_bt = st.button("Next",type="primary",width="stretch")
+    if next_bt == True:
+        st.session_state.currentpage ="Results"
+        st.rerun()
 
 
 #---results---
 elif st.session_state.currentpage == "Results":
-    st.subheader("Result")
-
-
-
-with st.sidebar:
-    st.title("Caliber")
-    st.divider()
-    add_radio = st.radio("Sidebar Options",("Home","Options","Result"),label_visibility="hidden")
+    result = final_res(st.session_state.df,st.session_state.option_kv)
+    st.table(result)
+    col1,col2,col3,col4,col5 = st.columns(5)
+    with col5:
+        next_bt = st.button("Return Home",type="primary",width="stretch")
+    if next_bt == True:
+        st.session_state.currentpage ="Home"
+        st.rerun()
